@@ -2,7 +2,7 @@
   "gameinfo.author": "认准作者Coda_R5，谁敢冒充我我打死他。",
   "key.gameinfo.open_gui": "打开游戏信息GUI",
   "key.gameinfo.toggle_hud": "控制HUD显示",
-  "key.gameinfo.ponder": "长按思索",
+  "key.gameinfo.ponder": "思索",
   "category.gameinfo": "游戏信息",
   "key.category.gameinfo": "游戏信息",
   "key.category.gameinfo.keybindings": "游戏信息",
@@ -11,7 +11,7 @@
   "ponder.gameinfo.ui.description": "功能说明：",
   "ponder.gameinfo.ui.next": "左键点击：下一页",
   "ponder.gameinfo.ui.close": "左键点击：关闭",
-  "ponder.gameinfo.ui.hold": "长按 G 思索...",
+  "ponder.gameinfo.ui.hold": "长按 %s 思索...",
   "ponder.gameinfo.title.fps": "FPS 帧数显示",
   "ponder.gameinfo.desc.fps.1": "在屏幕左上角实时显示当前游戏的帧率。",
   "ponder.gameinfo.desc.fps.2": "数值会以绿色和白色交替显示，方便阅读。",
@@ -118,9 +118,5 @@
 
   "gameinfo.gui.separator": ": ",
   "gameinfo.gui.toggle.on": "开",
-  "gameinfo.gui.toggle.off": "关",
-
-  "gameinfo.update.available": "§e[GameInfo] §a发现新版本 %s（当前 %s）。下载：%s",
-  "gameinfo.update.up_to_date": "§a[GameInfo] 当前已是最新版本（%s）",
-  "gameinfo.update.failed": "§c[GameInfo] 检查更新失败，请查看日志"
+  "gameinfo.gui.toggle.off": "关"
 }
