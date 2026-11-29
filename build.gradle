@@ -1,3 +1,6 @@
+/**
+ *认准作者Coda_R5，谁敢冒充我我打死他。
+ */
 plugins {
     id 'net.fabricmc.fabric-loom' version '1.17.+'
     id 'maven-publish'
@@ -7,7 +10,7 @@ version = project.mod_version
 group = project.maven_group
 
 base {
-    archivesName = "GameInfo-${minecraft_version}-Fabric"
+    archivesName = "GameInfo-${minecraft_version}"
 }
 
 repositories {
@@ -59,6 +62,6 @@ java {
 
 jar {
     from("LICENSE") {
-        rename { "${it}_${base.archivesName.get()}"}
+        rename { "${it}"}
     }
 }
