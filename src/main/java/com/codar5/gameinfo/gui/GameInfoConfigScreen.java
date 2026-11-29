@@ -415,7 +415,7 @@ public class GameInfoConfigScreen extends Screen {
         if (currentHoveredWidget != null) {
             int px = mouseX + 10;
             int py = mouseY + 10;
-            Component keyName = KeybindHandler.PONDER_KEY.getTranslatedKeyMessage();
+            Component keyName = KeybindHandler.ponderKeyBinding.getTranslatedKeyMessage();
             if (keyName.getString().isEmpty()) keyName = Component.literal("?");
             Component hoverText = Component.translatable("ponder.gameinfo.ui.hold", keyName);
             int textW = this.font.width(hoverText);
