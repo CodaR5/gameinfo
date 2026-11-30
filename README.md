@@ -44,10 +44,6 @@ The configuration screen uses a single-page scrolling layout, divided into three
 
 The configuration file is located at `config/gameinfo.properties` and contains global switches, colors, positions, and independent switches for each feature. You can also modify it directly in-game by pressing `U`, and changes take effect immediately.
 
-## Multi-language Support
-
-Built-in 2 languages: English (US), Simplified Chinese.
-
 ---
 
 # GameInfo Unofficial Port
@@ -95,7 +91,3 @@ HUD 显示项均可单独开关：
 ## 配置说明
 
 配置文件位于 `config/gameinfo.properties`，包含全局开关、颜色、位置以及各功能独立开关。游戏内按 `U` 也可直接修改，修改后即时生效。
-
-## 多语言支持
-
-内置 2 种语言：英语（美国）、简体中文。
