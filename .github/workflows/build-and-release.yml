@@ -3,12 +3,12 @@ name: Build and Release
 on:
   push:
     branches:
-      - "26.4-Fabric"
+      - "26.4-Fabric-Main"
     tags:
       - 'v*'
   pull_request:
     branches:
-      - "26.4-Fabric"
+      - "26.4-Fabric-Main"
 
 permissions:
   contents: write
