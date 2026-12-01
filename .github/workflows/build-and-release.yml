@@ -4,21 +4,11 @@ on:
   push:
     branches:
       - "26.4-Fabric"
-      - "26.3-NeoForge"
-      - "26.3-Fabric"
-      - "26.2-Fabric"
-      - "1.21.11-Fabric"
-      - "1.21.1-Fabric"
     tags:
       - 'v*'
   pull_request:
     branches:
       - "26.4-Fabric"
-      - "26.3-NeoForge"
-      - "26.3-Fabric"
-      - "26.2-Fabric"
-      - "1.21.11-Fabric"
-      - "1.21.1-Fabric"
 
 permissions:
   contents: write
@@ -93,6 +83,6 @@ jobs:
 
           loaders: fabric
 
-          game-versions: "26.4-snapshot" 
+          game-versions: "26.4" 
             
           java: 25 
