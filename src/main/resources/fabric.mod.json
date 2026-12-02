@@ -4,7 +4,9 @@
   "version": "${mod_version}",
   "name": "GameInfo",
   "description": "A comprehensive HUD providing FPS, coordinates, biome, equipment durability, and real-time furnace info. Slime chunk calculation for both singleplayer and multiplayer.",
-  "authors": ["Coda_R5"],
+  "authors": [
+    "Coda_R5"
+  ],
   "contributors": [
     {
       "name": "ifcifc",
@@ -30,7 +32,8 @@
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
-    "minecraft": "26.4-pre.2"
+    "minecraft": "26.4-pre.3",
+    "gameinfocore": "*"
   },
   "suggests": {
     "modmenu": "*"

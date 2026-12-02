@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17.+'
+    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
     id 'maven-publish'
 }
 
@@ -11,6 +11,7 @@ base {
 }
 
 repositories {
+    mavenLocal()
     maven {
         url = "https://maven.terraformersmc.com/"
     }
@@ -20,6 +21,7 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    implementation "port.by.codar5:gameinfocore:${project.GameInfoCore_version}"
     compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 

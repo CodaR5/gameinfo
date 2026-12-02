@@ -1,7 +1,7 @@
 package com.codar5.gameinfo.command;
 
 import com.codar5.gameinfo.GameinfoClient;
-import com.codar5.gameinfo.util.HexUtil;
+import com.codar5.gameinfolib.util.HexUtil;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
