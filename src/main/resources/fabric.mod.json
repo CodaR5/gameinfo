@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "gameinfo",
   "version": "${mod_version}",
-  "name": "GameInfo",
+  "name": "GameInfo Unofficial Port",
   "description": "A comprehensive HUD providing FPS, coordinates, biome, equipment durability, and real-time furnace info. Slime chunk calculation for both singleplayer and multiplayer.",
   "authors": [
     "ifcifc"
