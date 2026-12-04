@@ -5,13 +5,13 @@
   "name": "GameInfo",
   "description": "A comprehensive HUD providing FPS, coordinates, biome, equipment durability, and real-time furnace info. Slime chunk calculation for both singleplayer and multiplayer.",
   "authors": [
-    "Coda_R5"
+    "ifcifc"
   ],
   "contributors": [
     {
-      "name": "ifcifc",
+      "name": "Coda_R5",
       "contact": {
-        "homepage": "https://gitlab.com/ifcifc94"
+        "homepage": "https://github.com/CodaR5"
       }
     },
     {
