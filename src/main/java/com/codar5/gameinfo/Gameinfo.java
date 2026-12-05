@@ -1,10 +1,12 @@
 package com.codar5.gameinfo;
 
+import com.codar5.gameinfo.network.DamageNumberPayload;
 import com.codar5.gameinfo.network.FurnaceDataPayload;
 import com.codar5.gameinfo.network.GameInfoNetwork;
 import com.codar5.gameinfo.network.SlimeChunkSyncPayload;
 import com.codar5.gameinfo.util.SlimeChunkUtil;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 import net.minecraft.core.BlockPos;
@@ -18,6 +20,21 @@ public class Gameinfo implements ModInitializer {
     @Override
     public void onInitialize() {
         GameInfoNetwork.registerPayloads();
+
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
+            if (blocked || damage <= 0.0f) return;
+            if (!(entity.level() instanceof ServerLevel level)) return;
+
+            double x = entity.getX() + (level.getRandom().nextDouble() - 0.5) * 0.3;
+            double y = entity.getY() + entity.getBbHeight() * 0.5;
+            double z = entity.getZ() + (level.getRandom().nextDouble() - 0.5) * 0.3;
+            DamageNumberPayload payload = new DamageNumberPayload(x, y, z, damage);
+            for (ServerPlayer sp : level.players()) {
+                if (sp.distanceToSqr(x, y, z) <= 1024.0) {
+                    GameInfoNetwork.sendToPlayer(sp, payload);
+                }
+            }
+        });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer sp : server.getPlayerList().getPlayers()) {

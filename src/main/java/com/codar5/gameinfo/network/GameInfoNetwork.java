@@ -1,5 +1,6 @@
 package com.codar5.gameinfo.network;
 
+import com.codar5.gameinfo.hud.DamageNumberHudRenderer;
 import com.codar5.gameinfo.hud.HudOverlay;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -20,6 +21,7 @@ public class GameInfoNetwork {
         payloadsRegistered = true;
         PayloadTypeRegistry.clientboundPlay().register(FurnaceDataPayload.TYPE, FurnaceDataPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(SlimeChunkSyncPayload.TYPE, SlimeChunkSyncPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(DamageNumberPayload.TYPE, DamageNumberPayload.CODEC);
     }
 
     public static void registerClientReceiver() {
@@ -28,6 +30,14 @@ public class GameInfoNetwork {
                 HudOverlay.serverFurnaceCache.put(
                         payload.pos(),
                         new ItemStack[]{payload.input(), payload.fuel(), payload.output()}
+                );
+            });
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(DamageNumberPayload.TYPE, (payload, context) -> {
+            context.client().execute(() -> {
+                DamageNumberHudRenderer.addDamage(
+                        payload.x(), payload.y(), payload.z(), payload.amount()
                 );
             });
         });
@@ -47,6 +57,10 @@ public class GameInfoNetwork {
     }
 
     public static void sendToPlayer(ServerPlayer player, SlimeChunkSyncPayload payload) {
+        ServerPlayNetworking.send(player, payload);
+    }
+
+    public static void sendToPlayer(ServerPlayer player, DamageNumberPayload payload) {
         ServerPlayNetworking.send(player, payload);
     }
 }

@@ -52,6 +52,10 @@ public final class PonderTopics {
         return new PonderTopic(Items.IRON_SWORD, "ponder.gameinfo.title.entity", "ponder.gameinfo.desc.entity.1", "ponder.gameinfo.desc.entity.2");
     }
 
+    public static PonderTopic damage() {
+        return new PonderTopic(Items.IRON_SWORD, "ponder.gameinfo.title.damage", "ponder.gameinfo.desc.damage.1", "ponder.gameinfo.desc.damage.2");
+    }
+
     public static PonderTopic slimeChunk() {
         return new PonderTopic(Items.SLIME_BALL, "ponder.gameinfo.title.slime", "ponder.gameinfo.desc.slime.1", "ponder.gameinfo.desc.slime.2", "ponder.gameinfo.desc.slime.3");
     }

@@ -6,6 +6,7 @@ import com.codar5.gameinfo.command.SeedCommand;
 import com.codar5.gameinfo.command.SeedChatListener;
 import com.codar5.gameinfo.config.GameInfoConfig;
 import com.codar5.gameinfo.hud.BlockInfoHudRenderer;
+import com.codar5.gameinfo.hud.DamageNumberHudRenderer;
 import com.codar5.gameinfo.hud.EntityHealthHudRenderer;
 import com.codar5.gameinfo.hud.HudOverlay;
 import com.codar5.gameinfo.keybind.KeybindHandler;
@@ -28,6 +29,7 @@ public class GameinfoClient implements ClientModInitializer {
     public static HudOverlay hudOverlay = new HudOverlay();
     public static BlockInfoHudRenderer blockInfoHudRenderer = new BlockInfoHudRenderer();
     public static EntityHealthHudRenderer entityHealthHudRenderer = new EntityHealthHudRenderer();
+    public static DamageNumberHudRenderer damageNumberHudRenderer = new DamageNumberHudRenderer();
 
     @Override
     public void onInitializeClient() {
@@ -48,12 +50,14 @@ public class GameinfoClient implements ClientModInitializer {
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(modName, "custom_text"), hudOverlay);
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(modName, "block_info"), blockInfoHudRenderer);
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(modName, "entity_health"), entityHealthHudRenderer);
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(modName, "damage_number"), damageNumberHudRenderer);
         
         FurnaceEventHandler.registerEvents();
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, c) -> {
             HudOverlay.slimeChunkCache.clear();
             HudOverlay.serverFurnaceCache.clear();
+            com.codar5.gameinfolib.impl.FloatingTextManager.clear();
         });
     }
 

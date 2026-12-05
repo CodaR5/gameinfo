@@ -138,6 +138,7 @@ public class GameInfoConfigScreen extends Screen {
         int h = 0;
         h += SECTION_TITLE_H + ROW_HEIGHT * 3 + SECTION_GAP;
         h += SECTION_TITLE_H + ROW_HEIGHT * 3 + SECTION_GAP;
+        h += SECTION_TITLE_H + ROW_HEIGHT + SECTION_GAP;
         h += SECTION_TITLE_H + ROW_HEIGHT * 3;
         h += 20;
         return h;
@@ -159,8 +160,16 @@ public class GameInfoConfigScreen extends Screen {
         return advancedSectionTitleBaseY() + SECTION_TITLE_H;
     }
 
-    private int colorSectionTitleBaseY() {
+    private int combatSectionTitleBaseY() {
         return advancedSectionContentBaseY() + ROW_HEIGHT * 3 + SECTION_GAP;
+    }
+
+    private int combatSectionContentBaseY() {
+        return combatSectionTitleBaseY() + SECTION_TITLE_H;
+    }
+
+    private int colorSectionTitleBaseY() {
+        return combatSectionContentBaseY() + ROW_HEIGHT + SECTION_GAP;
     }
 
     private int colorSectionContentBaseY() {
@@ -257,6 +266,11 @@ public class GameInfoConfigScreen extends Screen {
         addScrolled(btnSlime, rowY);
         addPonder(btnSlime, PonderTopics.slimeChunk());
 
+        int combatTop = combatSectionContentBaseY();
+        Button btnDamage = GuiHelper.createToggleButton("gameinfo.gui.toggle.damage_number", () -> this.config.showDamageNumbers, v -> this.config.showDamageNumbers = v, leftX, combatTop, COLUMN_WIDTH, 20);
+        addScrolled(btnDamage, combatTop);
+        addPonder(btnDamage, PonderTopics.damage());
+
         int colorTop = colorSectionContentBaseY();
         int fieldLeft = colorSectionFieldLeft();
         int secondGroupLeft = colorSectionSecondGroupLeft();
@@ -346,6 +360,10 @@ public class GameInfoConfigScreen extends Screen {
         int advancedTitleY = CONTENT_TOP + advancedSectionTitleBaseY() + 6 - scroll;
         context.fill(centerX - 120, advancedTitleY - 6, centerX + 120, advancedTitleY - 5, SUB_DIVIDER_COLOR);
         context.centeredText(this.font, Component.translatable("gameinfo.gui.section.advanced_info"), centerX, advancedTitleY, SECTION_COLOR);
+
+        int combatTitleY = CONTENT_TOP + combatSectionTitleBaseY() + 6 - scroll;
+        context.fill(centerX - 120, combatTitleY - 6, centerX + 120, combatTitleY - 5, SUB_DIVIDER_COLOR);
+        context.centeredText(this.font, Component.translatable("gameinfo.gui.section.combat_info"), centerX, combatTitleY, SECTION_COLOR);
 
         int colorTitleY = CONTENT_TOP + colorSectionTitleBaseY() + 6 - scroll;
         context.fill(centerX - 120, colorTitleY - 6, centerX + 120, colorTitleY - 5, SUB_DIVIDER_COLOR);
