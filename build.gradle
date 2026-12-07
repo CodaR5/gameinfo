@@ -28,18 +28,23 @@ dependencies {
 def modVersion = project.version
 def mcVersion = project.minecraft_version
 def loaderVer = project.loader_version
+def gameInfoCoreVer = project.GameInfoCore_version
 
 processResources {
     inputs.property "version", modVersion
     inputs.property "mod_version", modVersion
     inputs.property "minecraft_version", mcVersion
     inputs.property "loader_version", loaderVer
+    inputs.property "gameinfocore_version", gameInfoCoreVer
+    
     filteringCharset = "UTF-8"
+    
     filesMatching("fabric.mod.json") {
         expand "version": modVersion,
                 "mod_version": modVersion,
                 "minecraft_version": mcVersion,
-                "loader_version": loaderVer
+                "loader_version": loaderVer,
+                "gameinfocore_version": gameInfoCoreVer
     }
 }
 
