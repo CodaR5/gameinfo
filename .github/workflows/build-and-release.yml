@@ -28,7 +28,7 @@ jobs:
           git init -q _core
           cd _core
           git remote add origin "https://x-access-token:${TOKEN}@github.com/CodaR5/gameinfocore.git"
-          git fetch -q --depth=1 origin "26.4-Fabric-Main"
+          git fetch -q --depth=1 origin "main"
           git checkout -q FETCH_HEAD
 
       - name: Set up JDK 25 (For 26.x branches)
