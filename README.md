@@ -24,7 +24,7 @@ All HUD display items can be toggled individually:
 - **Entity Health**: Name and exact health of the entity under the crosshair (displays `NAN` if greater than 1000).
 - **Furnace Info**: When the crosshair points at a furnace or when a furnace is open, displays items in the input, fuel, and output slots.
 - **Slime Chunk**: Appends a green `- Slime Chunk` marker after the coordinate line.
-- **Damage Numbers**: Every hit on a living entity floats its damage value at the body center. Any damage source counts — melee, arrows, fire, lava, fall, poison, suffocation, or mobs fighting each other. Only damage within 32 blocks of the player is shown. Colors escalate with the amount: white, then orange, then red.
+- **Damage Numbers**: Every hit on a living entity floats its damage value at the body center. Any damage source counts — melee, arrows, fire, lava, fall, poison, suffocation, or mobs fighting each other. Only damage within 32 blocks of the player is shown. Colors escalate with the amount: white, then orange, then red. **Disabled by default**; turn it on in the configuration screen.
 - **Seed Configuration**: Vanilla server seed configuration. If the server has the mod installed, it is fetched automatically.
 
 **Ponder**: hover over any toggle in the configuration screen and hold the Ponder key (`G` by default) — a progress bar fills, then a sliding panel explains what the feature does and how it behaves.
@@ -82,7 +82,7 @@ HUD 显示项均可单独开关：
 - **实体血量**：准星指向的实体名称与精确血量（若数值大于 1000 则显示 `NAN`）。
 - **熔炉信息**：准星指向熔炉或打开熔炉界面时，显示输入、燃料、输出槽的物品。
 - **史莱姆区块**：坐标行末尾追加绿色 `- Slime Chunk` 标记。
-- **伤害跳字**：生物受到伤害时，在身体中央飘出本次伤害数值。任何伤害来源都算——近战、弓箭、火焰、岩浆、摔落、中毒、窒息，乃至生物互相攻击。只显示玩家 32 格以内的伤害，数值越高颜色越醒目（白 → 橙 → 红）。
+- **伤害跳字**：生物受到伤害时，在身体中央飘出本次伤害数值。任何伤害来源都算——近战、弓箭、火焰、岩浆、摔落、中毒、窒息，乃至生物互相攻击。只显示玩家 32 格以内的伤害，数值越高颜色越醒目（白 → 橙 → 红）。**默认关闭**，在配置界面中手动开启。
 - **种子设定**：纯净服种子设定，若服务端已安装本模组则自动获取，无需手动干预。
 
 **思索（Ponder）**：在配置界面把鼠标悬停在任意开关上，长按思索键（默认 `G`），进度条读满后弹出上滑说明面板，解释该功能的用途与行为。

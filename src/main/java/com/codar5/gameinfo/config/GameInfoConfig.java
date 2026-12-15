@@ -26,7 +26,7 @@ public class GameInfoConfig {
     public boolean showFurnaceInfo = false;
     public boolean showEntityInfo = false;
     public boolean showBlockInfo = false;
-    public boolean showDamageNumbers = true;
+    public boolean showDamageNumbers = false;
     public boolean enabled = true;
 
     public Map<String, Long> serverSeeds = new HashMap<>();
@@ -75,7 +75,7 @@ public class GameInfoConfig {
         showFurnaceInfo = PropertiesFile.getBoolean(properties, "showFurnaceInfo", false);
         showEntityInfo = PropertiesFile.getBoolean(properties, "showEntityInfo", false);
         showBlockInfo = PropertiesFile.getBoolean(properties, "showBlockInfo", false);
-        showDamageNumbers = PropertiesFile.getBoolean(properties, "showDamageNumbers", true);
+        showDamageNumbers = PropertiesFile.getBoolean(properties, "showDamageNumbers", false);
         enabled = PropertiesFile.getBoolean(properties, "enabled", true);
 
         String seedJson = properties.getProperty("serverSeeds", "{}");
