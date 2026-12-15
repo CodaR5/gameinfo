@@ -1,7 +1,5 @@
 # GameInfo Unofficial Port
 
-**This mod requires [GameInfo Unofficial Port Core]([https://modrinth.com/mod/gupc). GameInfo Unofficial Port will not load without it. (Not fully reviewed, please go to [Github Link](https://github.com/CodaR5/gameinfocore/releases) to download)**
-
 GameInfo Unofficial Port is an unofficial port of ifcifc's original [GameInfo](https://www.curseforge.com/minecraft/mc-mods/gameinfo), with code adaptation, refactoring, and feature expansion for newer Minecraft versions. It is maintained by the community and is not an official version.
 
 > **Copyright and Source Notice**
@@ -45,7 +43,6 @@ The configuration screen uses a single-page scrolling layout, divided into four 
 
 ## Installation
 
-- **GameInfo Unofficial Port Core**: Required. Place both `GameInfo Unofficial Port Core-*.jar` and `GameInfo Unofficial Port-*.jar` into `.minecraft/mods/`.
 - **Client Installation**: Place the corresponding version's `.jar` into `.minecraft/mods/` and launch the game.
 - **Server Installation (Optional but Recommended)**: Once installed, furnace data is scanned and synchronized in real-time by the server, avoiding client-side data delay, and damage numbers are broadcast to nearby players. In multiplayer, slime chunks are calculated by the server and the result is sent to the client, **without exposing the world seed to the client**. If the server does not have this mod installed, the client will not crash; slime chunks will not be displayed in multiplayer, damage numbers will not appear for other players' hits, and furnace data will use the cache. In singleplayer, slime chunks are calculated locally and damage numbers work normally.
 
@@ -60,8 +57,6 @@ Built-in 2 languages: English (US), Simplified Chinese.
 ---
 
 # GameInfo Unofficial Port
-
-**本模组需要前置 [GameInfo Unofficial Port Core](https://modrinth.com/mod/gupc)，未安装时 GameInfo Unofficial Port 将拒绝加载。（未审核完毕，请转到[Github Link](https://github.com/CodaR5/gameinfocore/releases)下载）**
 
 GameInfo Unofficial Port 是 ifcifc 原版 [GameInfo](https://www.curseforge.com/minecraft/mc-mods/gameinfo) 的非官方移植版。本模组针对高版本 Minecraft 进行了代码适配、重构与功能扩展，由社区维护，并非官方版本。
 
@@ -106,7 +101,6 @@ HUD 显示项均可单独开关：
 
 ## 安装指南
 
-- **前置 GameInfo Unofficial Port Core**：必须安装。把 `GameInfo Unofficial Port Core-*.jar` 与 `GameInfo Unofficial Port-*.jar` 一起放进 `.minecraft/mods/`。
 - **客户端安装**：将对应版本的 `.jar` 放入 `.minecraft/mods/` 后启动游戏。
 - **服务端安装（可选但建议）**：安装后，熔炉数据由服务端实时扫描并同步，避免客户端数据延迟；伤害跳字会广播给附近玩家；多人游戏中的史莱姆区块由服务端计算并下发结果，**不向客户端暴露世界种子**。若服务端未安装，客户端不会崩溃，史莱姆区块在多人模式下默认不显示，其他玩家造成的伤害不会跳字，熔炉数据将使用缓存。单机模式下史莱姆区块由本地计算、伤害跳字正常工作，均不依赖服务端。
 
