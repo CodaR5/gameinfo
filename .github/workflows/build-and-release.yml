@@ -21,16 +21,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Checkout GameInfoCore
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          git init -q _core
-          cd _core
-          git remote add origin "https://x-access-token:${TOKEN}@github.com/CodaR5/gameinfocore.git"
-          git fetch -q --depth=1 origin "main"
-          git checkout -q FETCH_HEAD
-
       - name: Set up JDK 25 (For 26.x branches)
         if: contains(github.ref, '26.')
         uses: actions/setup-java@v4
@@ -51,12 +41,6 @@ jobs:
       - name: Grant execute permission for gradlew
         run: |
           chmod +x gradlew
-          chmod +x _core/gradlew
-
-      - name: Build GameInfoCore and publish to local Maven
-        run: |
-          cd _core
-          ./gradlew build publishToMavenLocal --no-daemon
 
       - name: Build & Test
         run: ./gradlew build --no-daemon
@@ -100,6 +84,6 @@ jobs:
 
           loaders: fabric
 
-          game-versions: "26.4.1"
+          game-versions: "26.4"
 
           java: 25
