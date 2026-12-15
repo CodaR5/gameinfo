@@ -11,7 +11,6 @@ base {
 }
 
 repositories {
-    mavenLocal()
     maven {
         url = "https://maven.terraformersmc.com/"
     }
@@ -21,21 +20,18 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    implementation "port.by.codar5:gameinfocore:${project.GameInfoCore_version}"
     compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 
 def modVersion = project.version
 def mcVersion = project.minecraft_version
 def loaderVer = project.loader_version
-def gameInfoCoreVer = project.GameInfoCore_version
 
 processResources {
     inputs.property "version", modVersion
     inputs.property "mod_version", modVersion
     inputs.property "minecraft_version", mcVersion
     inputs.property "loader_version", loaderVer
-    inputs.property "gameinfocore_version", gameInfoCoreVer
     
     filteringCharset = "UTF-8"
     
@@ -43,8 +39,7 @@ processResources {
         expand "version": modVersion,
                 "mod_version": modVersion,
                 "minecraft_version": mcVersion,
-                "loader_version": loaderVer,
-                "gameinfocore_version": gameInfoCoreVer
+                "loader_version": loaderVer
     }
 }
 
