@@ -36,7 +36,7 @@
   "ponder.gameinfo.title.remark": "版本与备注",
   "ponder.gameinfo.desc.remark.1": "在右上角显示模组当前的版本号。",
   "ponder.gameinfo.title.furnace": "熔炉实时状态",
-  "ponder.gameinfo.desc.furnace.1": "准星指向熔炉时，显示输入、燃料与输出。",
+  "ponder.gameinfo.desc.furnace.1": "准星指向熔炉、高炉或烟熏炉时，按方块类型显示输入、燃料与输出。",
   "ponder.gameinfo.desc.furnace.2": "在多人服务器中，数据会通过安全网络包实时同步。",
   "ponder.gameinfo.title.entity": "生物血量",
   "ponder.gameinfo.desc.entity.1": "准星指向实体时，显示其名称与血量条。",
