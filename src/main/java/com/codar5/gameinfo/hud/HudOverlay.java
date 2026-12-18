@@ -106,7 +106,8 @@ public class HudOverlay implements HudElement {
         if (client.hitResult.getType() != HitResult.Type.BLOCK) return;
 
         BlockPos pos = ((BlockHitResult) client.hitResult).getBlockPos().immutable();
-        if (!(client.level.getBlockState(pos).getBlock() instanceof AbstractFurnaceBlock)) return;
+        var targetBlock = client.level.getBlockState(pos).getBlock();
+        if (!(targetBlock instanceof AbstractFurnaceBlock)) return;
 
         ItemStack input = ItemStack.EMPTY;
         ItemStack fuel = ItemStack.EMPTY;
@@ -165,7 +166,7 @@ public class HudOverlay implements HudElement {
         ctx.fill(panelX, panelY, panelX + 1, panelY + panelHeight, 0xFFAAAAAA);
         ctx.fill(panelX + panelWidth - 1, panelY, panelX + panelWidth, panelY + panelHeight, 0xFFAAAAAA);
 
-        Component title = Component.translatable("gameinfo.hud.furnace.title");
+        Component title = Component.translatable(targetBlock.getDescriptionId());
         ctx.centeredText(textRenderer, title, panelX + panelWidth / 2, panelY + 5, getMainColor());
 
         int rowX = panelX + 8;
