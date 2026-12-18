@@ -32,7 +32,7 @@ public class PonderScreen extends Screen {
     protected void init() {
         super.init();
 
-        this.cachedIcon = new ItemStack(this.topic.icon());
+        this.cachedIcon = createIconStack();
 
         this.actionButton = Button.builder(this.texts.next(), button -> {
             if (this.currentPage < this.topic.pageCount() - 1) {
@@ -45,6 +45,14 @@ public class PonderScreen extends Screen {
 
         this.addRenderableWidget(this.actionButton);
         updateButtonText();
+    }
+
+    private ItemStack createIconStack() {
+        try {
+            return new ItemStack(this.topic.icon());
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     private void updateButtonText() {
@@ -82,12 +90,14 @@ public class PonderScreen extends Screen {
         context.fill(stageX - 40, stageY - 40, stageX + 40, stageY + 40, 0x80000000);
         context.fill(stageX - 40, stageY + 40, stageX + 40, stageY + 42, 0xFFFFD700);
 
-        poseStack.pushMatrix();
-        poseStack.translate(stageX, stageY);
-        float iconScale = 2.5f + (1.5f * ease);
-        poseStack.scale(iconScale, iconScale);
-        context.item(this.cachedIcon, -8, -8);
-        poseStack.popMatrix();
+        if (this.cachedIcon != null) {
+            poseStack.pushMatrix();
+            poseStack.translate(stageX, stageY);
+            float iconScale = 2.5f + (1.5f * ease);
+            poseStack.scale(iconScale, iconScale);
+            context.item(this.cachedIcon, -8, -8);
+            poseStack.popMatrix();
+        }
 
         int titleColor = ((int) (255 * ease) << 24) | 0xFFD700;
         context.centeredText(this.font, this.topic.title(), stageX, stageY + 55, titleColor);
