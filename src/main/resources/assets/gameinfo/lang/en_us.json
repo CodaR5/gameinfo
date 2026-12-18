@@ -36,7 +36,7 @@
   "ponder.gameinfo.title.remark": "Version Remark",
   "ponder.gameinfo.desc.remark.1": "Shows the mod version in the top right corner.",
   "ponder.gameinfo.title.furnace": "Furnace Status",
-  "ponder.gameinfo.desc.furnace.1": "Shows input, fuel, and output when aiming at a furnace.",
+  "ponder.gameinfo.desc.furnace.1": "Shows input, fuel, and output when aiming at a furnace, blast furnace, or smoker, labelled by block type.",
   "ponder.gameinfo.desc.furnace.2": "Syncs in real-time via secure packets in multiplayer.",
   "ponder.gameinfo.title.entity": "Entity Health",
   "ponder.gameinfo.desc.entity.1": "Shows the name and health bar of the targeted entity.",
