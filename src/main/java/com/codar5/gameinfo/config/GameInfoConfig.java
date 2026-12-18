@@ -32,6 +32,9 @@ public class GameInfoConfig {
     public Map<String, Long> serverSeeds = new HashMap<>();
 
     private static final PropertiesFile CONFIG_FILE = new PropertiesFile(new File("config", "gameinfo.properties"));
+    private static final Gson GSON = new Gson();
+    private static final Type SERVER_SEEDS_TYPE = new TypeToken<Map<String, Long>>() {
+    }.getType();
 
     public GameInfoConfig() {
         loadConfig();
@@ -79,9 +82,7 @@ public class GameInfoConfig {
         enabled = PropertiesFile.getBoolean(properties, "enabled", true);
 
         String seedJson = properties.getProperty("serverSeeds", "{}");
-        Type type = new TypeToken<Map<String, Long>>() {
-        }.getType();
-        serverSeeds = new Gson().fromJson(seedJson, type);
+        serverSeeds = GSON.fromJson(seedJson, SERVER_SEEDS_TYPE);
         if (serverSeeds == null) {
             serverSeeds = new HashMap<>();
         }
@@ -106,7 +107,7 @@ public class GameInfoConfig {
         properties.setProperty("showBlockInfo", Boolean.toString(showBlockInfo));
         properties.setProperty("showDamageNumbers", Boolean.toString(showDamageNumbers));
         properties.setProperty("enabled", Boolean.toString(enabled));
-        properties.setProperty("serverSeeds", new Gson().toJson(serverSeeds));
+        properties.setProperty("serverSeeds", GSON.toJson(serverSeeds));
 
         CONFIG_FILE.save(properties);
     }

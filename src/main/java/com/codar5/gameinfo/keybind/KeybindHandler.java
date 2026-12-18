@@ -5,7 +5,6 @@ import com.codar5.gameinfo.gui.GameInfoConfigScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
 public class KeybindHandler {
@@ -17,7 +16,7 @@ public class KeybindHandler {
 
     public static void register() {
         KeyMapping.Category category = KeyMapping.Category.register(
-                Identifier.fromNamespaceAndPath(GameinfoClient.modName, "keybindings")
+                Identifier.fromNamespaceAndPath(GameinfoClient.MOD_ID, "keybindings")
         );
 
         openGuiKeyBinding = KeyMappingHelper.registerKeyMapping(
@@ -28,8 +27,7 @@ public class KeybindHandler {
                 new KeyMapping("key.gameinfo.ponder", SDL_SCANCODE_G, category)
         );
 
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            Minecraft mc = Minecraft.getInstance();
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (openGuiKeyBinding.consumeClick()) {
                 if (mc.gui.screen() == null) {
                     mc.gui.setScreen(new GameInfoConfigScreen(null));

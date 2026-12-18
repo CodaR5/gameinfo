@@ -5,14 +5,12 @@ import com.codar5.gameinfo.config.GameInfoConfig;
 import com.codar5.gameinfo.keybind.KeybindHandler;
 import com.codar5.gameinfo.network.WorldSeedStore;
 import com.codar5.gameinfolib.api.ColorPickerTexts;
-import com.codar5.gameinfolib.api.PonderKeySource;
 import com.codar5.gameinfolib.api.PonderTexts;
 import com.codar5.gameinfolib.api.PonderTopic;
 import com.codar5.gameinfolib.impl.ColorPickerScreen;
 import com.codar5.gameinfolib.impl.GuiHelper;
 import com.codar5.gameinfolib.impl.PonderHoldController;
 import com.codar5.gameinfolib.impl.ScrollPane;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -73,12 +71,7 @@ public class GameInfoConfigScreen extends Screen {
         this.config = GameinfoClient.config;
         this.backupConfig = new GameInfoConfig();
         this.backupConfig.copyFrom(this.config);
-        this.ponder = new PonderHoldController(new PonderKeySource() {
-            @Override
-            public net.minecraft.client.KeyMapping ponderKey() {
-                return KeybindHandler.ponderKeyBinding;
-            }
-        }, PONDER_TEXTS);
+        this.ponder = new PonderHoldController(() -> KeybindHandler.ponderKeyBinding, PONDER_TEXTS);
     }
 
     @Override
@@ -231,7 +224,6 @@ public class GameInfoConfigScreen extends Screen {
 
         Button btnEnabled = GuiHelper.createToggleButton("gameinfo.gui.toggle.enabled", () -> this.config.enabled, v -> {
             this.config.enabled = v;
-            GameinfoClient.logger("Enable HUD: " + v);
         }, rightX, rowY, COLUMN_WIDTH, 20);
         addScrolled(btnEnabled, rowY);
         addPonder(btnEnabled, PonderTopics.enabled());
@@ -302,9 +294,9 @@ public class GameInfoConfigScreen extends Screen {
         this.seedField.setValue(seedStr);
         this.seedField.setHint(Component.translatable("gameinfo.gui.label.field.seed"));
 
-        if (Minecraft.getInstance().hasSingleplayerServer()) {
+        if (this.minecraft.hasSingleplayerServer()) {
             this.seedField.setEditable(false);
-            this.seedField.setValue("Auto (Singleplayer)");
+            this.seedField.setValue(Component.translatable("gameinfo.gui.label.seed_auto").getString());
         } else {
             this.seedField.setResponder(text -> {
                 try {

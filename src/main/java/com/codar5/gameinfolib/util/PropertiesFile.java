@@ -16,18 +16,6 @@ public final class PropertiesFile {
         this.file = file;
     }
 
-    public PropertiesFile(String path) {
-        this(new File(path));
-    }
-
-    public File file() {
-        return this.file;
-    }
-
-    public boolean exists() {
-        return this.file.exists();
-    }
-
     public Properties load() {
         Properties properties = new Properties();
         if (!this.file.exists()) {

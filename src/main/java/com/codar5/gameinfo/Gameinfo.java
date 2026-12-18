@@ -8,7 +8,6 @@ import com.codar5.gameinfo.util.SlimeChunkUtil;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,41 +28,35 @@ public class Gameinfo implements ModInitializer {
             double y = entity.getY() + entity.getBbHeight() * 0.5;
             double z = entity.getZ() + (level.getRandom().nextDouble() - 0.5) * 0.3;
             DamageNumberPayload payload = new DamageNumberPayload(x, y, z, damage);
-            for (ServerPlayer sp : level.players()) {
-                if (sp.distanceToSqr(x, y, z) <= 1024.0) {
-                    GameInfoNetwork.sendToPlayer(sp, payload);
+            for (ServerPlayer player : level.players()) {
+                if (player.distanceToSqr(x, y, z) <= 1024.0) {
+                    GameInfoNetwork.sendToPlayer(player, payload);
                 }
             }
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
-                if (!(sp.level() instanceof ServerLevel level)) continue;
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                if (!(player.level() instanceof ServerLevel level)) continue;
+                if (player.tickCount % 10 != 0) continue;
 
-                BlockPos center = sp.blockPosition();
-                BlockPos min = center.offset(-6, -3, -6);
-                BlockPos max = center.offset(6, 3, 6);
-                for (BlockPos p : BlockPos.betweenClosed(min, max)) {
-                    BlockEntity be = level.getBlockEntity(p);
-                    if (be instanceof AbstractFurnaceBlockEntity f) {
-                        GameInfoNetwork.sendToPlayer(sp, new FurnaceDataPayload(
-                                p.immutable(),
-                                f.getItem(0).copy(),
-                                f.getItem(1).copy(),
-                                f.getItem(2).copy()
+                BlockPos center = player.blockPosition();
+                for (BlockPos pos : BlockPos.betweenClosed(center.offset(-6, -3, -6), center.offset(6, 3, 6))) {
+                    BlockEntity blockEntity = level.getBlockEntity(pos);
+                    if (blockEntity instanceof AbstractFurnaceBlockEntity furnace) {
+                        GameInfoNetwork.sendToPlayer(player, new FurnaceDataPayload(
+                                pos.immutable(),
+                                furnace.getItem(0).copy(),
+                                furnace.getItem(1).copy(),
+                                furnace.getItem(2).copy()
                         ));
                     }
                 }
 
-                if (sp.tickCount % 10 == 0) {
-                    BlockPos bp = sp.blockPosition();
-                    int cx = bp.getX() >> 4;
-                    int cz = bp.getZ() >> 4;
-                    long seed = level.getSeed();
-                    boolean isSlime = SlimeChunkUtil.isSlimeChunk(seed, cx, cz);
-                    GameInfoNetwork.sendToPlayer(sp,
-                            new SlimeChunkSyncPayload(cx, cz, isSlime));
-                }
+                int chunkX = center.getX() >> 4;
+                int chunkZ = center.getZ() >> 4;
+                boolean slime = SlimeChunkUtil.isSlimeChunk(level.getSeed(), chunkX, chunkZ);
+                GameInfoNetwork.sendToPlayer(player, new SlimeChunkSyncPayload(chunkX, chunkZ, slime));
             }
         });
     }

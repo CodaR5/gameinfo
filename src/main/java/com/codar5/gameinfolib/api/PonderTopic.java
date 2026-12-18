@@ -10,33 +10,15 @@ public final class PonderTopic {
     private final Item icon;
     private final Component title;
     private final List<Component> description;
-    private final Component hint;
-
-    public PonderTopic(Item icon, Component title, List<Component> description) {
-        this(icon, title, description, null);
-    }
-
-    public PonderTopic(Item icon, Component title, List<Component> description, Component hint) {
-        this.icon = icon;
-        this.title = title;
-        this.description = Collections.unmodifiableList(new ArrayList<>(description));
-        this.hint = hint;
-    }
 
     public PonderTopic(Item icon, String titleKey, String... descriptionKeys) {
-        this(icon, Component.translatable(titleKey), toComponents(descriptionKeys), null);
-    }
-
-    public PonderTopic(Item icon, String titleKey, Component hint, String... descriptionKeys) {
-        this(icon, Component.translatable(titleKey), toComponents(descriptionKeys), hint);
-    }
-
-    private static List<Component> toComponents(String... keys) {
-        List<Component> list = new ArrayList<>();
-        for (String key : keys) {
-            list.add(Component.translatable(key));
+        this.icon = icon;
+        this.title = Component.translatable(titleKey);
+        List<Component> lines = new ArrayList<>();
+        for (String key : descriptionKeys) {
+            lines.add(Component.translatable(key));
         }
-        return list;
+        this.description = Collections.unmodifiableList(lines);
     }
 
     public Item icon() {
@@ -49,10 +31,6 @@ public final class PonderTopic {
 
     public List<Component> description() {
         return this.description;
-    }
-
-    public Component hint() {
-        return this.hint;
     }
 
     public int pageCount() {

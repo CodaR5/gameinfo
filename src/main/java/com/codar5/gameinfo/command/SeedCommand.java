@@ -13,7 +13,6 @@ public class SeedCommand implements ClientCommandRegistrationCallback {
 
     @Override
     public void register(CommandDispatcher<FabricClientCommandSource> dispatcher, CommandBuildContext buildContext) {
-        // 移除所有带参数的 argument，只保留纯文本指令
         dispatcher.register(ClientCommands.literal("giseed")
                 .then(ClientCommands.literal("clear")
                         .executes(context -> {

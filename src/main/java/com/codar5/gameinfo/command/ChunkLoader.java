@@ -24,8 +24,8 @@ public class ChunkLoader implements CommandRegistrationCallback {
         commandDispatcher.register(Commands.literal("chunk")
                 .then(Commands.literal("load").executes(this::loadChunk))
                 .then(Commands.literal("unload").executes(this::unloadChunk))
-                .then(Commands.literal("list").executes(this::listChunks))
-                .then(Commands.literal("check").executes(this::checkChunk)) // 去掉参数，直接检测脚下
+                        .then(Commands.literal("list").executes(this::listChunks))
+                .then(Commands.literal("check").executes(this::checkChunk))
         );
     }
 

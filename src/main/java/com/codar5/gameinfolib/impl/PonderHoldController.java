@@ -5,6 +5,7 @@ import com.codar5.gameinfolib.api.PonderTexts;
 import com.codar5.gameinfolib.api.PonderTopic;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -47,10 +48,6 @@ public final class PonderHoldController {
         this.hovered = null;
     }
 
-    public void bindAll(Map<AbstractWidget, PonderTopic> bindings) {
-        this.topics.putAll(bindings);
-    }
-
     public void updateHover(double mouseX, double mouseY) {
         this.mouseX = mouseX;
         this.mouseY = mouseY;
@@ -64,7 +61,7 @@ public final class PonderHoldController {
     }
 
     public boolean keyPressed(KeyEvent event) {
-        var key = this.keySource.ponderKey();
+        KeyMapping key = this.keySource.ponderKey();
         if (key != null && key.matches(event)) {
             this.held = true;
             return true;
@@ -73,7 +70,7 @@ public final class PonderHoldController {
     }
 
     public boolean keyReleased(KeyEvent event) {
-        var key = this.keySource.ponderKey();
+        KeyMapping key = this.keySource.ponderKey();
         if (key != null && key.matches(event)) {
             resetHold();
             return true;
@@ -81,7 +78,7 @@ public final class PonderHoldController {
         return false;
     }
 
-    public void resetHold() {
+    private void resetHold() {
         this.held = false;
         this.holdTicks = 0;
     }
@@ -105,9 +102,8 @@ public final class PonderHoldController {
     }
 
     public void render(GuiGraphicsExtractor context, Font font, String holdKey) {
-        if (this.hovered == null) {
-            return;
-        }
+        if (this.hovered == null) return;
+
         int px = (int) this.mouseX + 10;
         int py = (int) this.mouseY + 10;
         Component text = Component.translatable(holdKey, this.keySource.ponderKeyLabel());

@@ -3,7 +3,6 @@ package com.codar5.gameinfo.hud;
 import com.codar5.gameinfo.GameinfoClient;
 import com.codar5.gameinfo.config.GameInfoConfig;
 import com.codar5.gameinfo.network.WorldSeedStore;
-import com.codar5.gameinfo.renderer.FurnaceDataCache;
 import com.codar5.gameinfo.util.SlimeChunkUtil;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,9 +20,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.CommonColors;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -32,176 +29,129 @@ import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import org.jetbrains.annotations.NotNull;
 
 public class HudOverlay implements HudElement {
-    static Minecraft client;
-    static Font textRenderer;
-    static int DEFAULT_COLOR = CommonColors.WHITE;
-    static int DEFAULT_HEIGHT = 10;
-    static int color = DEFAULT_COLOR;
-    static GameInfoConfig config;
-
+    private static final int DEFAULT_COLOR = 0xFFFFFFFF;
+    private static final int LINE_HEIGHT = 10;
     private static final int SLIME_CHUNK_COLOR = 0xFF55FF55;
-    
-    public static final ConcurrentHashMap<BlockPos, ItemStack[]> serverFurnaceCache = new ConcurrentHashMap<>();
+    private static final EquipmentSlot[] ARMOR_SLOTS = {
+            EquipmentSlot.OFFHAND, EquipmentSlot.MAINHAND, EquipmentSlot.FEET,
+            EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD
+    };
+
+    public static final Map<BlockPos, ItemStack[]> serverFurnaceCache = new ConcurrentHashMap<>();
     public static final Map<Long, Boolean> slimeChunkCache = new ConcurrentHashMap<>();
 
-    public HudOverlay() {
-        client = Minecraft.getInstance();
-        textRenderer = client.font;
-        config = GameinfoClient.config;
-    }
-
-    static EquipmentSlot[] armorSlots = {EquipmentSlot.OFFHAND, EquipmentSlot.MAINHAND, EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
-
-    public void toggleHudVisibility() {
-        config.enabled = !config.enabled;
-        config.saveConfig();
-    }
-
-    public static void logger(String message) {
-        System.out.println("[DEBUG]: " + message);
-    }
-
-    private int getMainColor() {
-        return 0xFF000000 | (config.color & 0xFFFFFF);
-    }
+    private Minecraft client;
+    private Font font;
+    private GameInfoConfig config;
+    private int mainColor;
 
     private int getDefaultColor() {
         return 0xFF000000 | (DEFAULT_COLOR & 0xFFFFFF);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor drawContext) {
-        if (textRenderer == null) {
-            textRenderer = client.font;
-            if (textRenderer == null) {
-                logger("文本渲染器仍然为null，无法渲染HUD信息");
-            }
-        }
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        this.client = Minecraft.getInstance();
+        this.config = GameinfoClient.config;
+        LocalPlayer player = this.client.player;
+        if (player == null || this.client.level == null || !this.config.enabled) return;
 
-        Player player = client.player;
-        if (player == null) return;
-        if (!config.enabled) return;
+        this.font = this.client.font;
+        this.mainColor = 0xFF000000 | (this.config.color & 0xFFFFFF);
 
-        int xPos = config.xPos;
-        int yPos = config.yPos;
-        color = config.color;
+        int xPos = this.config.xPos;
+        int yPos = this.config.yPos;
+        yPos += renderFPS(context, xPos, yPos);
+        yPos += renderTimeAndDays(context, xPos, yPos);
+        yPos += renderCoordinates(context, xPos, yPos);
+        yPos += renderNetherCoordinates(context, xPos, yPos);
+        yPos += renderBiome(context, xPos, yPos);
 
-        yPos += renderFPS(drawContext, xPos, yPos);
-        yPos += renderTimeAndDays(drawContext, xPos, yPos);
-        yPos += renderCoordinates(drawContext, xPos, yPos);
-        yPos += renderNetherCoordinates(drawContext, xPos, yPos);
-        yPos += renderBiome(drawContext, xPos, yPos);
-
-        renderRemark(drawContext);
-        renderPlayerEquipment(drawContext);
-        renderFurnaceInfo(drawContext);
+        renderRemark(context);
+        renderPlayerEquipment(context);
+        renderFurnaceInfo(context);
     }
 
-    private void renderFurnaceInfo(GuiGraphicsExtractor ctx) {
-        if (!config.showFurnaceInfo) return;
-        if (client.level == null || client.hitResult == null) return;
-        if (client.hitResult.getType() != HitResult.Type.BLOCK) return;
+    private void renderFurnaceInfo(GuiGraphicsExtractor context) {
+        if (!this.config.showFurnaceInfo) return;
+        if (this.client.level == null || this.client.hitResult == null) return;
+        if (this.client.hitResult.getType() != HitResult.Type.BLOCK) return;
 
-        BlockPos pos = ((BlockHitResult) client.hitResult).getBlockPos().immutable();
-        var targetBlock = client.level.getBlockState(pos).getBlock();
-        if (!(targetBlock instanceof AbstractFurnaceBlock)) return;
+        BlockPos pos = ((BlockHitResult) this.client.hitResult).getBlockPos().immutable();
+        var block = this.client.level.getBlockState(pos).getBlock();
+        if (!(block instanceof AbstractFurnaceBlock)) return;
 
         ItemStack input = ItemStack.EMPTY;
         ItemStack fuel = ItemStack.EMPTY;
         ItemStack output = ItemStack.EMPTY;
-        boolean gotData = false;
 
         ItemStack[] cached = serverFurnaceCache.get(pos);
         if (cached != null) {
             input = cached[0];
             fuel = cached[1];
             output = cached[2];
-            gotData = true;
+        } else if (this.client.level.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity furnace) {
+            input = furnace.getItem(0);
+            fuel = furnace.getItem(1);
+            output = furnace.getItem(2);
         }
 
-        if (!gotData && client.level.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity clientFurnace) {
-            input = clientFurnace.getItem(0);
-            fuel = clientFurnace.getItem(1);
-            output = clientFurnace.getItem(2);
-            if (!input.isEmpty() || !fuel.isEmpty() || !output.isEmpty()) {
-                gotData = true;
-            }
-        }
-
-        if (!gotData) {
-            FurnaceDataCache.FurnaceItems fc = FurnaceDataCache.getFurnaceData(pos);
-            if (fc != null) {
-                input = fc.input;
-                fuel = fc.fuel;
-                output = fc.output;
-            }
-        }
-
-        if (client.player != null && client.player.containerMenu instanceof AbstractFurnaceMenu menu) {
-            try {
-                ItemStack m0 = menu.getSlot(0).getItem();
-                ItemStack m1 = menu.getSlot(1).getItem();
-                ItemStack m2 = menu.getSlot(2).getItem();
-                FurnaceDataCache.updateFurnaceData(pos, m0, m1, m2);
-                input = m0;
-                fuel = m1;
-                output = m2;
-            } catch (Exception ignored) {
-            }
+        if (this.client.player != null && this.client.player.containerMenu instanceof AbstractFurnaceMenu menu) {
+            input = menu.getSlot(0).getItem();
+            fuel = menu.getSlot(1).getItem();
+            output = menu.getSlot(2).getItem();
         }
 
         int panelWidth = 160;
         int panelHeight = 78;
-        int screenWidth = client.getWindow().getGuiScaledWidth();
-        int screenHeight = client.getWindow().getGuiScaledHeight();
+        int screenWidth = this.client.getWindow().getGuiScaledWidth();
+        int screenHeight = this.client.getWindow().getGuiScaledHeight();
         int panelX = (screenWidth - panelWidth) / 2;
         int panelY = screenHeight / 2 + 40;
 
-        ctx.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, 0xC0000000);
-        ctx.fill(panelX, panelY, panelX + panelWidth, panelY + 1, 0xFFAAAAAA);
-        ctx.fill(panelX, panelY + panelHeight - 1, panelX + panelWidth, panelY + panelHeight, 0xFFAAAAAA);
-        ctx.fill(panelX, panelY, panelX + 1, panelY + panelHeight, 0xFFAAAAAA);
-        ctx.fill(panelX + panelWidth - 1, panelY, panelX + panelWidth, panelY + panelHeight, 0xFFAAAAAA);
+        context.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, 0xC0000000);
+        context.fill(panelX, panelY, panelX + panelWidth, panelY + 1, 0xFFAAAAAA);
+        context.fill(panelX, panelY + panelHeight - 1, panelX + panelWidth, panelY + panelHeight, 0xFFAAAAAA);
+        context.fill(panelX, panelY, panelX + 1, panelY + panelHeight, 0xFFAAAAAA);
+        context.fill(panelX + panelWidth - 1, panelY, panelX + panelWidth, panelY + panelHeight, 0xFFAAAAAA);
 
-        Component title = Component.translatable(targetBlock.getDescriptionId());
-        ctx.centeredText(textRenderer, title, panelX + panelWidth / 2, panelY + 5, getMainColor());
+        Component title = Component.translatable(block.getDescriptionId());
+        context.centeredText(this.font, title, panelX + panelWidth / 2, panelY + 5, this.mainColor);
 
         int rowX = panelX + 8;
         int rowY = panelY + 22;
-        drawFurnaceRow(ctx, input, "gameinfo.hud.furnace.input", rowX, rowY);
+        drawFurnaceRow(context, input, "gameinfo.hud.furnace.input", rowX, rowY);
         rowY += 18;
-        drawFurnaceRow(ctx, fuel, "gameinfo.hud.furnace.fuel", rowX, rowY);
+        drawFurnaceRow(context, fuel, "gameinfo.hud.furnace.fuel", rowX, rowY);
         rowY += 18;
-        drawFurnaceRow(ctx, output, "gameinfo.hud.furnace.output", rowX, rowY);
+        drawFurnaceRow(context, output, "gameinfo.hud.furnace.output", rowX, rowY);
     }
 
-    private void drawFurnaceRow(GuiGraphicsExtractor ctx, ItemStack stack, String labelKey, int x, int y) {
+    private void drawFurnaceRow(GuiGraphicsExtractor context, ItemStack stack, String labelKey, int x, int y) {
         Component label = Component.translatable(labelKey);
-        ctx.text(textRenderer, label, x, y + 4, getMainColor(), true);
-        int labelWidth = textRenderer.width(label);
-        int itemX = x + labelWidth + 6;
+        context.text(this.font, label, x, y + 4, this.mainColor, true);
+        int itemX = x + this.font.width(label) + 6;
 
         if (!stack.isEmpty()) {
-            ctx.item(stack, itemX, y);
+            context.item(stack, itemX, y);
             String name = stack.getHoverName().getString();
             int count = stack.getCount();
             String text = count > 1 ? name + " x" + count : name;
-            ctx.text(textRenderer, Component.literal(text), itemX + 20, y + 5, getDefaultColor(), true);
+            context.text(this.font, Component.literal(text), itemX + 20, y + 5, getDefaultColor(), true);
         } else {
-            ctx.text(textRenderer, Component.translatable("gameinfo.hud.furnace.empty"), itemX, y + 5, 0xFF808080, true);
+            context.text(this.font, Component.translatable("gameinfo.hud.furnace.empty"), itemX, y + 5, 0xFF808080, true);
         }
     }
 
-    private void renderPlayerEquipment(GuiGraphicsExtractor drawContext) {
-        if (!config.showEquipment) return;
-        LocalPlayer player = client.player;
-        if (player == null || client.gui.hud.isHidden()) return;
+    private void renderPlayerEquipment(GuiGraphicsExtractor context) {
+        if (!this.config.showEquipment) return;
+        LocalPlayer player = this.client.player;
+        if (player == null || this.client.gui.hud.isHidden()) return;
 
-        int screenWidth = client.getWindow().getGuiScaledWidth();
-        int screenHeight = client.getWindow().getGuiScaledHeight();
+        int screenWidth = this.client.getWindow().getGuiScaledWidth();
+        int screenHeight = this.client.getWindow().getGuiScaledHeight();
         int startX = screenWidth / 2 + 91 + 10;
         int startY = screenHeight - 22;
 
@@ -209,69 +159,56 @@ public class HudOverlay implements HudElement {
         for (int i = 0; i < durableItems.size(); i++) {
             ItemStack stack = durableItems.get(i);
             int currentY = startY - (i * 20);
-            drawContext.item(stack, startX, currentY);
+            context.item(stack, startX, currentY);
 
             int maxDamage = stack.getMaxDamage();
-            int durability = stack.getMaxDamage() - stack.getDamageValue();
+            int durability = maxDamage - stack.getDamageValue();
             String durabilityText = String.format("%d/%d", durability, maxDamage);
-            int textX = startX + 20;
-            int textY = currentY + 5;
-            drawContext.text(textRenderer, durabilityText, textX, textY, getMainColor(), true);
+            context.text(this.font, durabilityText, startX + 20, currentY + 5, this.mainColor, true);
         }
     }
 
-    private static @NotNull List<ItemStack> getShowItemStacks(LocalPlayer player) {
+    private static List<ItemStack> getShowItemStacks(LocalPlayer player) {
         List<ItemStack> durableItems = new ArrayList<>();
-        
-        for (EquipmentSlot slot : armorSlots) {
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
             ItemStack stack = player.getItemBySlot(slot);
-            if (stack.isEmpty() || !stack.isDamageableItem()) {
-                continue;
-            }
-            
-            boolean isHand = (slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND);
-            if (isHand) {
-                if (stack.getDamageValue() > 0) {
-                    durableItems.add(stack);
-                }
-            } else {
+            if (stack.isEmpty() || !stack.isDamageableItem()) continue;
+            boolean isHand = slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND;
+            if (!isHand || stack.getDamageValue() > 0) {
                 durableItems.add(stack);
             }
         }
         return durableItems;
     }
 
-    private void renderRemark(GuiGraphicsExtractor drawContext) {
-        if (!config.remark) return;
+    private void renderRemark(GuiGraphicsExtractor context) {
+        if (!this.config.remark) return;
         Component versionLabel = Component.translatable("gameinfo.hud.version");
-        String versionValue;
-        if (config.version != null && !config.version.trim().isEmpty()) {
-            versionValue = config.version;
-        } else {
-            versionValue = SharedConstants.getCurrentVersion().name();
-        }
+        String versionValue = this.config.version != null && !this.config.version.trim().isEmpty()
+                ? this.config.version
+                : SharedConstants.getCurrentVersion().name();
 
         int y = 2;
-        int x = client.getWindow().getGuiScaledWidth() - textRenderer.width(versionLabel) - textRenderer.width(versionValue) - 2;
-        drawContext.text(textRenderer, versionLabel, x, y, getMainColor(), true);
-        x += textRenderer.width(versionLabel);
-        drawContext.text(textRenderer, versionValue, x, y, getDefaultColor(), true);
+        int x = this.client.getWindow().getGuiScaledWidth() - this.font.width(versionLabel) - this.font.width(versionValue) - 2;
+        context.text(this.font, versionLabel, x, y, this.mainColor, true);
+        x += this.font.width(versionLabel);
+        context.text(this.font, versionValue, x, y, getDefaultColor(), true);
     }
 
-    private int renderFPS(GuiGraphicsExtractor drawContext, int x, int y) {
-        if (!config.showFPS) return 0;
-        int fps = client.getFps();
+    private int renderFPS(GuiGraphicsExtractor context, int x, int y) {
+        if (!this.config.showFPS) return 0;
+        int fps = this.client.getFps();
         Component fpsLabel = Component.translatable("gameinfo.hud.fps");
-        drawContext.text(textRenderer, fpsLabel, x, y, getMainColor(), true);
-        int width = textRenderer.width(fpsLabel);
-        Component fpsValue = Component.literal(fps == -1 ? Component.translatable("gameinfo.hud.unknown").getString() : String.valueOf(fps));
-        drawContext.text(textRenderer, fpsValue, x + width, y, getDefaultColor(), true);
-        return DEFAULT_HEIGHT;
+        context.text(this.font, fpsLabel, x, y, this.mainColor, true);
+        int width = this.font.width(fpsLabel);
+        String value = fps == -1 ? Component.translatable("gameinfo.hud.unknown").getString() : String.valueOf(fps);
+        context.text(this.font, Component.literal(value), x + width, y, getDefaultColor(), true);
+        return LINE_HEIGHT;
     }
 
-    private int renderTimeAndDays(GuiGraphicsExtractor drawContext, int x, int y) {
-        if (!config.showTimeAndDays) return 0;
-        LocalPlayer player = client.player;
+    private int renderTimeAndDays(GuiGraphicsExtractor context, int x, int y) {
+        if (!this.config.showTimeAndDays) return 0;
+        LocalPlayer player = this.client.player;
         if (player == null) return 0;
         Level world = player.level();
 
@@ -282,47 +219,48 @@ public class HudOverlay implements HudElement {
         int days = (int) (dayTime / 24000);
 
         Component daysLabel = Component.translatable("gameinfo.hud.days");
-        drawContext.text(textRenderer, daysLabel, x, y, getMainColor(), true);
-        int width = textRenderer.width(daysLabel);
-        drawContext.text(textRenderer, Component.literal(String.valueOf(days)), x + width, y, getDefaultColor(), true);
-        width += textRenderer.width(String.valueOf(days));
+        context.text(this.font, daysLabel, x, y, this.mainColor, true);
+        String daysValue = String.valueOf(days);
+        int width = this.font.width(daysLabel);
+        context.text(this.font, Component.literal(daysValue), x + width, y, getDefaultColor(), true);
+        width += this.font.width(daysValue);
 
         Component timeLabel = Component.translatable("gameinfo.hud.time");
-        drawContext.text(textRenderer, timeLabel, x + width, y, getMainColor(), true);
-        width += textRenderer.width(timeLabel);
+        context.text(this.font, timeLabel, x + width, y, this.mainColor, true);
+        width += this.font.width(timeLabel);
 
-        String formatDate = String.format("%02d:%02d", hours, minutes);
-        drawContext.text(textRenderer, Component.literal(formatDate), x + width, y, getDefaultColor(), true);
-        return DEFAULT_HEIGHT;
+        String time = String.format("%02d:%02d", hours, minutes);
+        context.text(this.font, Component.literal(time), x + width, y, getDefaultColor(), true);
+        return LINE_HEIGHT;
     }
 
-    private int renderCoordinates(GuiGraphicsExtractor drawContext, int x, int y) {
-        if (!config.showCoordinates) return 0;
-        LocalPlayer player = client.player;
+    private int renderCoordinates(GuiGraphicsExtractor context, int x, int y) {
+        if (!this.config.showCoordinates) return 0;
+        LocalPlayer player = this.client.player;
         if (player == null) return 0;
         BlockPos pos = player.blockPosition();
-        String directionString = getDirectionString();
+        String direction = getDirectionString();
         Component xyzLabel = Component.translatable("gameinfo.hud.xyz");
-        drawContext.text(textRenderer, xyzLabel, x, y, getMainColor(), true);
-        int width = textRenderer.width(xyzLabel);
-        String xyz = String.format("%d %d %d - %s", pos.getX(), pos.getY(), pos.getZ(), directionString);
-        drawContext.text(textRenderer, Component.literal(xyz), x + width, y, getDefaultColor(), true);
+        context.text(this.font, xyzLabel, x, y, this.mainColor, true);
+        int width = this.font.width(xyzLabel);
+        String xyz = String.format("%d %d %d - %s", pos.getX(), pos.getY(), pos.getZ(), direction);
+        context.text(this.font, Component.literal(xyz), x + width, y, getDefaultColor(), true);
 
-        if (config.showSlimeChunk && isSlimeChunk(pos)) {
-            int xyzWidth = textRenderer.width(xyz);
+        if (this.config.showSlimeChunk && isSlimeChunk(pos)) {
+            int xyzWidth = this.font.width(xyz);
             Component slimeText = Component.literal(" - ").append(Component.translatable("gameinfo.hud.slime_chunk"));
-            drawContext.text(textRenderer, slimeText, x + width + xyzWidth, y, SLIME_CHUNK_COLOR, true);
+            context.text(this.font, slimeText, x + width + xyzWidth, y, SLIME_CHUNK_COLOR, true);
         }
-        return DEFAULT_HEIGHT;
+        return LINE_HEIGHT;
     }
 
     private boolean isSlimeChunk(BlockPos pos) {
-        if (client.level == null) return false;
-        if (!client.level.dimension().equals(Level.OVERWORLD)) return false;
+        if (this.client.level == null) return false;
+        if (!this.client.level.dimension().equals(Level.OVERWORLD)) return false;
 
         int chunkX = pos.getX() >> 4;
         int chunkZ = pos.getZ() >> 4;
-        
+
         long seed = WorldSeedStore.resolve();
         if (seed != 0L) {
             return SlimeChunkUtil.isSlimeChunk(seed, chunkX, chunkZ);
@@ -332,14 +270,14 @@ public class HudOverlay implements HudElement {
         return slimeChunkCache.getOrDefault(chunkKey, false);
     }
 
-    private int renderNetherCoordinates(GuiGraphicsExtractor drawContext, int x, int y) {
-        if (!config.showNetherCoordinates) return 0;
-        LocalPlayer player = client.player;
+    private int renderNetherCoordinates(GuiGraphicsExtractor context, int x, int y) {
+        if (!this.config.showNetherCoordinates) return 0;
+        LocalPlayer player = this.client.player;
         if (player == null) return 0;
         Level world = player.level();
         BlockPos pos = player.blockPosition();
-        String coordinateText = "";
-        String labelKey = "";
+        String coordinateText;
+        String labelKey;
 
         if (world.dimension().equals(Level.OVERWORLD)) {
             coordinateText = String.format("%d %d", pos.getX() / 8, pos.getZ() / 8);
@@ -352,44 +290,37 @@ public class HudOverlay implements HudElement {
         }
 
         Component coordinateLabel = Component.translatable(labelKey);
-        drawContext.text(textRenderer, coordinateLabel, x, y, getMainColor(), true);
-        int width = textRenderer.width(coordinateLabel);
-        drawContext.text(textRenderer, Component.literal(coordinateText), x + width, y, getDefaultColor(), true);
-        return DEFAULT_HEIGHT;
+        context.text(this.font, coordinateLabel, x, y, this.mainColor, true);
+        int width = this.font.width(coordinateLabel);
+        context.text(this.font, Component.literal(coordinateText), x + width, y, getDefaultColor(), true);
+        return LINE_HEIGHT;
     }
 
-    private int renderBiome(GuiGraphicsExtractor drawContext, int x, int y) {
-        if (!config.showBiome) return 0;
-        LocalPlayer player = client.player;
+    private int renderBiome(GuiGraphicsExtractor context, int x, int y) {
+        if (!this.config.showBiome) return 0;
+        LocalPlayer player = this.client.player;
         if (player == null) return 0;
         Level world = player.level();
         BlockPos pos = player.blockPosition();
 
         Holder<Biome> biomeEntry = world.getBiome(pos);
         Identifier biomeId = biomeEntry.unwrapKey().map(ResourceKey::identifier).orElse(null);
-
-        String biomeName;
-        if (biomeId == null) {
-            biomeName = Component.translatable("gameinfo.hud.unknown_biome").getString();
-        } else {
-            String translationKey = "biome." + biomeId.getNamespace() + "." + biomeId.getPath();
-            biomeName = Component.translatable(translationKey).getString();
-        }
+        String biomeName = biomeId == null
+                ? Component.translatable("gameinfo.hud.unknown_biome").getString()
+                : Component.translatable("biome." + biomeId.getNamespace() + "." + biomeId.getPath()).getString();
 
         Component biomeLabel = Component.translatable("gameinfo.hud.biome");
-        drawContext.text(textRenderer, biomeLabel, x, y, getMainColor(), true);
-        int width = textRenderer.width(biomeLabel);
-        drawContext.text(textRenderer, Component.literal(biomeName), x + width, y, getDefaultColor(), true);
-        return DEFAULT_HEIGHT;
+        context.text(this.font, biomeLabel, x, y, this.mainColor, true);
+        int width = this.font.width(biomeLabel);
+        context.text(this.font, Component.literal(biomeName), x + width, y, getDefaultColor(), true);
+        return LINE_HEIGHT;
     }
 
     private String getDirectionString() {
-        Direction direction = null;
-        if (client.player != null) {
-            direction = client.player.getDirection();
+        if (this.client.player == null) {
+            return Component.translatable("gameinfo.direction.unknown").getString();
         }
-        if (direction == null) return Component.translatable("gameinfo.direction.unknown").getString();
-
+        Direction direction = this.client.player.getDirection();
         String key = switch (direction) {
             case NORTH -> "gameinfo.direction.north";
             case SOUTH -> "gameinfo.direction.south";

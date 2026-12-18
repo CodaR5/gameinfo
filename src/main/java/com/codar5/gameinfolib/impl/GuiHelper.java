@@ -40,8 +40,8 @@ public final class GuiHelper {
                 .append(Component.translatable(value ? onKey : offKey));
     }
 
-    public static EditBox createNumberField(Font textRenderer, String translationKey, Supplier<Integer> getter, Consumer<Integer> setter, int x, int y, int width, int height) {
-        EditBox field = new EditBox(textRenderer, x, y, width, height, Component.translatable(translationKey));
+    public static EditBox createNumberField(Font font, String translationKey, Supplier<Integer> getter, Consumer<Integer> setter, int x, int y, int width, int height) {
+        EditBox field = new EditBox(font, x, y, width, height, Component.translatable(translationKey));
         field.setValue(String.valueOf(getter.get()));
         field.setResponder(text -> {
             try {
@@ -52,8 +52,8 @@ public final class GuiHelper {
         return field;
     }
 
-    public static EditBox createTextField(Font textRenderer, String translationKey, Supplier<String> getter, Consumer<String> setter, int x, int y, int width, int height) {
-        EditBox field = new EditBox(textRenderer, x, y, width, height, Component.translatable(translationKey));
+    public static EditBox createTextField(Font font, String translationKey, Supplier<String> getter, Consumer<String> setter, int x, int y, int width, int height) {
+        EditBox field = new EditBox(font, x, y, width, height, Component.translatable(translationKey));
         field.setValue(getter.get());
         field.setResponder(setter);
         return field;
@@ -63,32 +63,5 @@ public final class GuiHelper {
         return Button.builder(Component.translatable(translationKey), button -> action.run())
                 .bounds(x, y, width, height)
                 .build();
-    }
-
-    public static Button createOptionButton(String translationKey, String[] options, Supplier<Integer> currentIndex, Consumer<Integer> setter, int x, int y, int width, int height) {
-        return Button.builder(
-                        Component.translatable(translationKey).append(": " + options[currentIndex.get()]),
-                        button -> {
-                            int newIndex = (currentIndex.get() + 1) % options.length;
-                            setter.accept(newIndex);
-                            button.setMessage(Component.translatable(translationKey).append(": " + options[newIndex]));
-                        })
-                .bounds(x, y, width, height)
-                .build();
-    }
-
-    public static EditBox createValidatedNumberField(Font textRenderer, String translationKey, Supplier<Integer> getter, Consumer<Integer> setter, int min, int max, int x, int y, int width, int height) {
-        EditBox field = new EditBox(textRenderer, x, y, width, height, Component.translatable(translationKey));
-        field.setValue(String.valueOf(getter.get()));
-        field.setResponder(text -> {
-            try {
-                int value = Integer.parseInt(text);
-                if (value >= min && value <= max) {
-                    setter.accept(value);
-                }
-            } catch (NumberFormatException ignored) {
-            }
-        });
-        return field;
     }
 }
