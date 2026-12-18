@@ -11,28 +11,35 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 public class Gameinfo implements ModInitializer {
+
+    private static final Map<LivingEntity, Float> PRE_HIT_HEALTH = new WeakHashMap<>();
 
     @Override
     public void onInitialize() {
         GameInfoNetwork.registerPayloads();
 
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
-            if (blocked || damage <= 0.0f) return;
-            if (!(entity.level() instanceof ServerLevel level)) return;
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+            PRE_HIT_HEALTH.put(entity, entity.getHealth());
+            return true;
+        });
 
-            double x = entity.getX() + (level.getRandom().nextDouble() - 0.5) * 0.3;
-            double y = entity.getY() + entity.getBbHeight() * 0.5;
-            double z = entity.getZ() + (level.getRandom().nextDouble() - 0.5) * 0.3;
-            DamageNumberPayload payload = new DamageNumberPayload(x, y, z, damage);
-            for (ServerPlayer player : level.players()) {
-                if (player.distanceToSqr(x, y, z) <= 1024.0) {
-                    GameInfoNetwork.sendToPlayer(player, payload);
-                }
-            }
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
+            PRE_HIT_HEALTH.remove(entity);
+            if (blocked || damage <= 0.0f) return;
+            sendDamageNumber(entity, damage);
+        });
+
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            Float preHealth = PRE_HIT_HEALTH.remove(entity);
+            if (preHealth == null || preHealth <= 0.0f) return;
+            sendDamageNumber(entity, preHealth);
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -59,5 +66,19 @@ public class Gameinfo implements ModInitializer {
                 GameInfoNetwork.sendToPlayer(player, new SlimeChunkSyncPayload(chunkX, chunkZ, slime));
             }
         });
+    }
+
+    private static void sendDamageNumber(LivingEntity entity, float damage) {
+        if (!(entity.level() instanceof ServerLevel level)) return;
+
+        double x = entity.getX() + (level.getRandom().nextDouble() - 0.5) * 0.3;
+        double y = entity.getY() + entity.getBbHeight() * 0.5;
+        double z = entity.getZ() + (level.getRandom().nextDouble() - 0.5) * 0.3;
+        DamageNumberPayload payload = new DamageNumberPayload(x, y, z, damage);
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(x, y, z) <= 1024.0) {
+                GameInfoNetwork.sendToPlayer(player, payload);
+            }
+        }
     }
 }
