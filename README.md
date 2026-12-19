@@ -7,6 +7,8 @@ GameInfo Unofficial Port is an unofficial port of ifcifc's original [GameInfo](h
 
 The mod provides FPS display, coordinate display, crosshair block and entity detection, damage numbers, furnace data synchronization, slime chunk detection, a scrollable configuration screen with a built-in explanation ("Ponder") system, and network communication between client and server. **The client must have it installed**; server installation is optional, and some features are only complete when it is installed.
 
+**Supported Minecraft version:** 26.4.1 (Fabric 0.20.1 / Fabric API 0.170.0+26.4.1; NeoForge 26.4.1.3-beta).
+
 **Snapshot version download: [GitHub Releases](https://github.com/CodaR5/gameinfo/releases)**
 
 ## Features
@@ -24,7 +26,7 @@ All HUD display items can be toggled individually:
 - **Entity Health**: Name and exact health of the entity under the crosshair (displays `NAN` if greater than 1000).
 - **Furnace Info**: When the crosshair points at a furnace, blast furnace, or smoker — or while one is open — displays the items in the input, fuel, and output slots. The panel title names the exact block type.
 - **Slime Chunk**: Appends a green `- Slime Chunk` marker after the coordinate line.
-- **Damage Numbers**: Every hit on a living entity floats its damage value at the body center. Any damage source counts — melee, arrows, fire, lava, fall, poison, suffocation, or mobs fighting each other. Only damage within 32 blocks of the player is shown. Colors escalate with the amount: white, then orange, then red. **Disabled by default**; turn it on in the configuration screen.
+- **Damage Numbers**: Every hit on a living entity, including fatal blows, floats its damage value at the body center. Any damage source counts — melee, arrows, fire, lava, fall, poison, suffocation, or mobs fighting each other. Only damage within 32 blocks of the player is shown. Colors escalate with the amount: white, then orange, then red. **Disabled by default**; turn it on in the configuration screen.
 - **Seed Configuration**: Vanilla server seed configuration. If the server has the mod installed, it is fetched automatically.
 
 **Ponder**: hover over any toggle in the configuration screen and hold the Ponder key (`G` by default) — a progress bar fills, then a sliding panel explains what the feature does and how it behaves.
@@ -39,7 +41,7 @@ All HUD display items can be toggled individually:
 
 Both keys can be rebound in `Options → Controls → Key Binds` under the GameInfo category, and the Ponder prompt text follows your bound key automatically.
 
-The configuration screen uses a single-page scrolling layout, divided into four groups: Basic Info, Advanced Info, Combat Info, and Custom Position & Color. If Mod Menu is installed, it can be opened directly from Mod Menu.
+The configuration screen uses a single-page scrolling layout, divided into four groups: Basic Info, Advanced Info, Combat Info, and Custom Position & Color. On Fabric it can also be opened from Mod Menu; on NeoForge it can be opened from the config button in the mod list.
 
 ## Installation
 
@@ -65,6 +67,8 @@ GameInfo Unofficial Port 是 ifcifc 原版 [GameInfo](https://www.curseforge.com
 
 模组提供 FPS、坐标显示、准星方块与实体检测、伤害跳字、熔炉数据同步、史莱姆区块判定、带思索（Ponder）说明系统的可滚动配置界面，以及客户端与服务端之间的网络通信。**客户端必须安装**；服务端可选安装，安装后部分功能才完整。
 
+**支持的 Minecraft 版本：** 26.4.1（Fabric 0.20.1 / Fabric API 0.170.0+26.4.1；NeoForge 26.4.1.3-beta）。
+
 **快照版本下载：[GitHub Releases](https://github.com/CodaR5/gameinfo/releases)**
 
 ## 功能特性
@@ -82,7 +86,7 @@ HUD 显示项均可单独开关：
 - **实体血量**：准星指向的实体名称与精确血量（若数值大于 1000 则显示 `NAN`）。
 - **熔炉信息**：准星指向熔炉、高炉或烟熏炉，或打开对应界面时，显示输入、燃料、输出槽的物品，面板标题会按方块类型显示「熔炉」「高炉」「烟熏炉」。
 - **史莱姆区块**：坐标行末尾追加绿色 `- Slime Chunk` 标记。
-- **伤害跳字**：生物受到伤害时，在身体中央飘出本次伤害数值。任何伤害来源都算——近战、弓箭、火焰、岩浆、摔落、中毒、窒息，乃至生物互相攻击。只显示玩家 32 格以内的伤害，数值越高颜色越醒目（白 → 橙 → 红）。**默认关闭**，在配置界面中手动开启。
+- **伤害跳字**：生物受到伤害时（包括致死一击），在身体中央飘出本次伤害数值。任何伤害来源都算——近战、弓箭、火焰、岩浆、摔落、中毒、窒息，乃至生物互相攻击。只显示玩家 32 格以内的伤害，数值越高颜色越醒目（白 → 橙 → 红）。**默认关闭**，在配置界面中手动开启。
 - **种子设定**：纯净服种子设定，若服务端已安装本模组则自动获取，无需手动干预。
 
 **思索（Ponder）**：在配置界面把鼠标悬停在任意开关上，长按思索键（默认 `G`），进度条读满后弹出上滑说明面板，解释该功能的用途与行为。
@@ -97,7 +101,7 @@ HUD 显示项均可单独开关：
 
 两个按键都可以在 `选项 → 控制 → 按键绑定` 的 GameInfo 分类里重新设置，思索提示文字会自动跟随你绑定的按键。
 
-配置界面为单页滚动布局，分为基础信息、高级信息、战斗信息、自定义位置与颜色四组。安装 Mod Menu 后可直接从 Mod Menu 打开。
+配置界面为单页滚动布局，分为基础信息、高级信息、战斗信息、自定义位置与颜色四组。Fabric 版安装 Mod Menu 后可直接从 Mod Menu 打开；NeoForge 版可在模组列表的配置按钮打开。
 
 ## 安装指南
 
