@@ -44,7 +44,7 @@ sourceSets.main.resources {
 }
 
 base {
-    archivesName = "GameInfo-${minecraft_version}-NeoForge"
+    archivesName = "GameInfo-${minecraft_version}"
 }
 
 tasks.named('jar', Jar).configure {
