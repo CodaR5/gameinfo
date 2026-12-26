@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up JDK 25 (For 26.x branches)
         if: contains(github.ref, '26.')
@@ -66,13 +68,34 @@ jobs:
           path: dist/*.jar
           retention-days: 7
 
+      - name: Generate changelog
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          {
+            echo "This version is uploaded automatically by GitHub Actions."
+            echo ""
+            echo "GameInfo Unofficial Port by Coda_R5. Original code belongs to basketikun and ifcifc; modifications are licensed under LGPL-3.0."
+            echo ""
+            echo "Changelog:"
+            echo ""
+            if [ -n "$PREV_TAG" ]; then
+              git log "${PREV_TAG}..HEAD" --pretty=format:"- %h %s" --no-merges
+            else
+              git log HEAD --pretty=format:"- %h %s" --no-merges
+            fi
+            echo ""
+          } > changelog.md
+          cat changelog.md
+
       - name: Publish to GitHub & Modrinth
         if: startsWith(github.ref, 'refs/tags/v')
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          github-generate-changelog: true
+          github-generate-changelog: false
           name: GameInfo ${{ github.ref_name }}
+          changelog-file: changelog.md
 
           modrinth-id: ${{ !(contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') || contains(github.ref_name, 'rc') || contains(github.ref_name, 'pre') || contains(github.ref_name, 'dev') || contains(github.ref_name, 'test') || contains(github.ref_name, 'snapshot')) && 'evkHqczD' || '' }}
 
