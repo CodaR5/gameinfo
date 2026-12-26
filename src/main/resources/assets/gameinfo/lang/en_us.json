@@ -85,7 +85,7 @@
   "gameinfo.color_picker.title": "Select Color",
   "gameinfo.color_picker.presets": "Preset Colors",
   "gameinfo.color_picker.custom_title": "Custom Color (ARGB Format)",
-  "gameinfo.color_picker.format_hint": "Format: AARRGGBB e.g. FFFF0000",
+  "gameinfo.color_picker.format_hint": "Format: AARRGGBB or RRGGBB e.g. FFFF0000",
   "gameinfo.color_picker.input_hint": "FFFFFFFF",
   "gameinfo.color_picker.use": "Use",
 

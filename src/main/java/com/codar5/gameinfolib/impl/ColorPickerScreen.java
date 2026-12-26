@@ -6,6 +6,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
 
 public class ColorPickerScreen extends Screen {
@@ -65,25 +68,23 @@ public class ColorPickerScreen extends Screen {
         int totalElementWidth = inputWidth + 25 + 20 + 10 + 50;
         int elementStartX = (this.width - totalElementWidth) / 2;
 
-        this.colorInputField = new EditBox(this.font,
+        this.colorInputField = new HexInput(this.font,
                 elementStartX, customY + 20, inputWidth, inputHeight,
                 this.texts.customTitle());
+        this.colorInputField.setMaxLength(8);
         this.colorInputField.setHint(this.texts.inputHint());
         this.colorInputField.setValue(String.format("%08X", this.previewColor));
         this.colorInputField.setResponder(this::onColorInputChanged);
+        this.colorInputField.setHighlightPos(0);
         this.addRenderableWidget(this.colorInputField);
 
         this.addRenderableWidget(Button.builder(
                         this.texts.use(),
                         button -> {
-                            try {
-                                String input = this.colorInputField.getValue().trim();
-                                if (input.length() == 8) {
-                                    int color = (int) Long.parseLong(input, 16);
-                                    this.onColorSelected.accept(color);
-                                    this.onClose();
-                                }
-                            } catch (NumberFormatException ignored) {
+                            Integer color = parseColor(this.colorInputField.getValue());
+                            if (color != null) {
+                                this.onColorSelected.accept(color);
+                                this.onClose();
                             }
                         })
                 .bounds(elementStartX + inputWidth + 25 + 20 + 10, customY + 20, 50, 20)
@@ -97,17 +98,34 @@ public class ColorPickerScreen extends Screen {
     }
 
     private void onColorInputChanged(String input) {
+        Integer color = parseColor(input);
+        if (color != null) {
+            this.previewColor = color;
+        }
+    }
+
+    private static Integer parseColor(String raw) {
+        String input = raw == null ? "" : raw.trim();
+        if (input.startsWith("#")) {
+            input = input.substring(1);
+        }
+        if (input.length() == 6) {
+            input = "FF" + input;
+        }
+        if (input.length() != 8) {
+            return null;
+        }
         try {
-            if (input.length() == 8) {
-                this.previewColor = (int) Long.parseLong(input, 16);
-            }
+            return (int) Long.parseLong(input, 16);
         } catch (NumberFormatException ignored) {
+            return null;
         }
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor context) {
         context.fill(0, 0, this.width, this.height, 0x80000000);
+        renderCustomAreaBackground(context);
         super.extractRenderState(context);
 
         context.centeredText(this.font, this.title, this.width / 2, 20, 0xFFFFD700);
@@ -116,13 +134,18 @@ public class ColorPickerScreen extends Screen {
         renderCustomColorArea(context);
     }
 
-    private void renderCustomColorArea(GuiGraphicsExtractor context) {
-        int customY = 50 + 4 * (32 + 8) - 8 + 25;
+    private int customAreaY() {
+        return 50 + 4 * (32 + 8) - 8 + 25;
+    }
 
+    private void renderCustomAreaBackground(GuiGraphicsExtractor context) {
+        int customY = customAreaY();
         int bgX = this.width / 2 - 130;
-        int bgWidth = 260;
-        int bgHeight = 80;
-        context.fill(bgX, customY - 5, bgX + bgWidth, customY + bgHeight, 0x30333333);
+        context.fill(bgX, customY - 5, bgX + 260, customY + 100, 0x30333333);
+    }
+
+    private void renderCustomColorArea(GuiGraphicsExtractor context) {
+        int customY = customAreaY();
 
         context.centeredText(this.font, this.texts.customTitle(), this.width / 2, customY + 8, 0xFFAAFFAA);
 
@@ -137,7 +160,7 @@ public class ColorPickerScreen extends Screen {
         context.fill(previewX - 1, previewY - 1, previewX + previewSize + 1, previewY + previewSize + 1, 0xFF000000);
         context.fill(previewX, previewY, previewX + previewSize, previewY + previewSize, this.previewColor);
 
-        context.text(this.font, this.texts.formatHint(), this.width / 2 - 120, customY + 50, 0xFF888888);
+        context.text(this.font, this.texts.formatHint(), this.width / 2 - 120, customY + 78, 0xFF888888);
     }
 
     @Override
@@ -173,6 +196,19 @@ public class ColorPickerScreen extends Screen {
                 context.fill(x - 1, y, x, y + h, borderColor);
                 context.fill(x + w, y, x + w + 1, y + h, borderColor);
             }
+        }
+    }
+
+    private static class HexInput extends EditBox {
+        HexInput(Font font, int x, int y, int width, int height, Component message) {
+            super(font, x, y, width, height, message);
+        }
+
+        @Override
+        public void onClick(MouseButtonEvent event, boolean doubleClick) {
+            super.onClick(event, doubleClick);
+            this.setCursorPosition(this.getValue().length());
+            this.setHighlightPos(0);
         }
     }
 }

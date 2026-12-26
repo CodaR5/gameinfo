@@ -59,7 +59,7 @@ public class HudOverlay implements HudElement {
         if (player == null || this.client.level == null || !this.config.enabled) return;
 
         this.font = this.client.font;
-        this.mainColor = 0xFF000000 | (this.config.color & 0xFFFFFF);
+        this.mainColor = this.config.color;
 
         int xPos = this.config.xPos;
         int yPos = this.config.yPos;
