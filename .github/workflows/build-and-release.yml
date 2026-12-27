@@ -85,7 +85,7 @@ jobs:
             git log "$RANGE" --pretty=format:"%h%x09%s" --no-merges | while IFS=$'\t' read -r sha subject; do
               [ -z "$sha" ] && continue
               changed=$(git diff-tree --no-commit-id --name-only -r --root "$sha")
-              notable=$(echo "$changed" | grep -E '^(src/main/java/|src/main/resources/)' | grep -vE '^(src/main/resources/fabric\.mod\.json|src/main/resources/META-INF/|src/main/resources/pack\.mcmeta|src/main/templates/)' || true)
+              notable=$(echo "$changed" | grep -vE '^(\.github/|gradle/wrapper/|gradlew$|gradlew\.bat$)' || true)
               if [ -n "$notable" ]; then
                 echo "- $sha $subject"
               fi
